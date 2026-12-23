@@ -45,7 +45,7 @@
 \begin{document}
 
 \begin{abstract}
-Taxi-out time is the time from off-block to take-off. It drives the fuel burn and the emissions of an aircraft on the ground. The 2026 data challenge of the EUROCONTROL Performance Review Commission asked teams to estimate the taxi-out time of departures at ten European airports from open data. This paper describes the model of team kind-mango. The model works after the flight: it reads the take-off time, the flight records of the NM and the ADS-B ground track of the flight. Two facts set its structure. First, the label is a report of the airport, not a measurement. At Rome Fiumicino, part of the departures report the scheduled time as the off-block time, so a separate head estimates the probability of this practice. Second, the best predictor is an independent measurement of the off-block event. Open ADS-B traces of ADSB.lol and flight events of OPDI give such a clock for 68\% of the scored departures outside Rome Fiumicino. Gradient-boosted trees and tabular neural networks give a base estimate, and a stacked model learns when to trust each clock. The model scores 231.90~s RMSE on the January and July 2026 ranking set. The first model with unfiltered labels scored 430.45~s. The coverage of the ground tracks sets the error: on the 2025 hold-out, departures with a clock at the assigned stand have an RMSE of 93~s, and departures with no clock have 217~s. Rome Fiumicino and the labels above two hours hold 48\% of the remaining squared error. A log of 117 scored uploads shows that new measurements of the off-block transferred from the hold-out to the leaderboard, but parameter tuning, seed averages and derived columns often did not. The code is open under the GNU GPLv3.
+Taxi-out time is the time from off-block to take-off. It drives the fuel burn and emissions on the ground. The 2026 data challenge of the EUROCONTROL Performance Review Commission asked teams to estimate the taxi-out time of departures at ten European airports from open data. This paper describes the model of team kind-mango. The model works after the flight: it reads the take-off time, the flight records of the NM and the ADS-B ground track of the flight. Two facts set its structure. First, the label is a report of the airport, not a measurement. At Rome Fiumicino, part of the departures report the scheduled time as the off-block time, so a separate head estimates the probability of this practice. Second, the best predictor is an independent measurement of the off-block event. Open ADS-B traces of ADSB.lol and flight events of OPDI give such a clock for 68\% of the scored departures outside Rome Fiumicino. Gradient-boosted trees and tabular neural networks give a base estimate, and a stacked model learns when to trust each clock. The model scores 231.90~s RMSE on the January and July 2026 ranking set and 192.45~s on the four months of the final phase, rank 15 in the final leaderboard. The first model with unfiltered labels scored 430.45~s. The coverage of the ground tracks sets the error: on the 2025 hold-out, departures with a clock at the assigned stand have an RMSE of 93~s, and departures with no clock have 217~s. Rome Fiumicino and the labels above two hours hold 48\% of the remaining squared error. A log of 117 scored uploads shows that new measurements of the off-block transferred from the hold-out to the leaderboard, but parameter tuning, seed averages and derived columns often did not. The code is open under the GNU GPLv3.
 \end{abstract}
 
 
@@ -61,7 +61,7 @@ This paper makes four contributions:
 \begin{enumerate}
   \item We show that the label is a report with airport-specific regimes. At Rome Fiumicino (LIRF), part of the departures report the scheduled time as the off-block time. A regime head estimates the probability of this practice from the arrival reports of the same airline.
   \item We extract an independent off-block clock from open ADS-B traces and OPDI flight events. Three links (callsign, flight number, lift-off time and aircraft type) attach a ground track to 68\% of the scored departures outside LIRF.
-  \item We describe a blend of gradient-boosted trees and TabM networks, and a stacked model that learns when to trust each clock. The final model scores 231.90~s RMSE.
+  \item We describe a blend of gradient-boosted trees and TabM networks, and a stacked model that learns when to trust each clock. The final model scores 231.90~s RMSE on the ranking set and 192.45~s in the final phase.
   \item We report the full upload log: 117 scored uploads, with the hold-out price where one exists. The log separates the changes that transferred to the leaderboard from those that did not.
 \end{enumerate}
 
@@ -309,7 +309,6 @@ Three rules set single rows. Each follows from a fact of the 2025 data, not from
 \subsection{Leaderboard path}
 
 Figure~\ref{fig:path} shows the live RMSE of the 117 scored uploads. Table~\ref{tb:path} in the appendix lists the uploads that added a new mechanism. The final recipe, v139, scores 231.90~s. The ranking phase closed on 14 October 2026 at 10:00~UTC. At the close, 249 teams had a scored upload; v139 held rank 22, and the best team scored 208.11~s.
-% TODO(authors): add the final-phase RMSE and rank; the organisers announce them at the OpenSky Symposium, 29-30 October 2026.
 
 \begin{figure}[htbp!]
   \centering
@@ -390,6 +389,8 @@ The repository records each failed change with its price and its live score. The
 
 On 8 October 2026 the organisers added February and June 2026 to the scored months, to limit fits to the leaderboard. The final file holds 670,790 departures. It uses the v139 recipe and the saved fits, so no model learns on the final months. On the 344,841 shared departures it differs from v139 by 6.7~s on average, because the organisers drew a new timestamp noise. One known gap affects February: EDDF has no ground coverage from 2026-01-29 to 2026-02-28 in ADSB.lol and OPDI, so 10,367 February departures have no clock. We estimate the cost near 230 MSE on the final scale.
 
+The final file scored 192.45~s RMSE. This is rank 15 of the 94 teams with a score in the final leaderboard \cite{prc2026ranking}; the best team scored 176.16~s. The final score and the 231.90~s of the ranking phase come from different sets of flights, so their difference does not measure a gain of the model.
+
 
 \section{Discussion}
 \label{sec:discussion}
@@ -406,7 +407,7 @@ The month level reads an aggregate of the labels of the scored months. It gave 0
 
 \subsection{Reuse of the leaderboard}
 
-The team scored 117 uploads against one ranking set. Each use of a fixed test set adapts the model to it and biases the score down \cite{blum2015ladder,dwork2015reusable}. Three controls limited this effect. Every change had a hold-out price before the upload. The acceptance bar of 0.3~s was twice the noise of a refit. No row value came from a score. Near the deadline the team accepted three uploads below the bar (v137 to v139); it wrote the acceptance rule of each before the upload. Table~\ref{tb:transfer} shows that the hold-out and the leaderboard disagreed often enough to make the leaderboard a second validation set in practice. The final phase added two unseen months for this reason. Its score is the fair test of the recipe.
+The team scored 117 uploads against one ranking set. Each use of a fixed test set adapts the model to it and biases the score down \cite{blum2015ladder,dwork2015reusable}. Three controls limited this effect. Every change had a hold-out price before the upload. The acceptance bar of 0.3~s was twice the noise of a refit. No row value came from a score. Near the deadline the team accepted three uploads below the bar (v137 to v139); it wrote the acceptance rule of each before the upload. Table~\ref{tb:transfer} shows that the hold-out and the leaderboard disagreed often enough to make the leaderboard a second validation set in practice. The final phase added two unseen months for this reason. Its score, 192.45~s, is the fair test of the recipe, although January and July are part of both sets.
 
 \subsection{Limits}
 
@@ -422,7 +423,7 @@ More ground receivers near Paris, Rome and Istanbul would reduce the error more 
 
 \section{Conclusion}
 
-The taxi-out label of the challenge is a report with airport-specific regimes, and the best predictor of it is an independent measurement of the off-block. Open ADS-B traces and OPDI events give such a measurement for 68\% of the scored departures outside Rome Fiumicino. With a blend of trees and TabM networks, a stacked model on the clocks and a regime head at Rome Fiumicino, the model scores 231.90~s RMSE on the ranking set. The upload log shows that new measurements transferred from the hold-out to the leaderboard, and that tuning did not. The ground coverage of open ADS-B networks now limits the error more than the model.
+The taxi-out label of the challenge is a report with airport-specific regimes, and the best predictor of it is an independent measurement of the off-block. Open ADS-B traces and OPDI events give such a measurement for 68\% of the scored departures outside Rome Fiumicino. With a blend of trees and TabM networks, a stacked model on the clocks and a regime head at Rome Fiumicino, the model scores 231.90~s RMSE on the ranking set and 192.45~s in the final phase. The upload log shows that new measurements transferred from the hold-out to the leaderboard, and that tuning did not. The ground coverage of open ADS-B networks now limits the error more than the model.
 
 
 \appendix
@@ -469,24 +470,30 @@ The taxi-out label of the challenge is a report with airport-specific regimes, a
 \section*{Acknowledgement}
 We thank the EUROCONTROL Performance Review Commission and the OpenSky Network for the challenge data and its organisation. We thank the contributors of ADSB.lol, OpenStreetMap, OurAirports, the Iowa Environmental Mesonet, the OPDI project, the X-Plane Scenery Gateway and the Virtual Radar Server community for their open data. The use of $t_{\mathrm{to}} - \texttt{AOBT\_3}$ as a clock is public in the repositories of other teams of the challenge; our code copies none of them.
 
-\section*{Use of generative AI}
+\section*{Use of AI}
 % TODO(authors): confirm that this statement is complete and true before submission.
-The authors used an AI coding assistant (Claude Code, Anthropic) to write and audit parts of the code and to draft this manuscript. The authors checked the content and take full responsibility for it.
+The authors used an AI coding assistant (Claude Code, Anthropic) to write and audit the code, to write the synthetic data set and its generator, and to draft this manuscript. Of the 126 commits on the main branch before this version, without merges, 125 name the assistant as author or co-author. The authors checked the content and take full responsibility for it.
 
 \section*{Author contributions}
-% Roles from the team page (David supports the team and does the paperwork) and the git history (Sergio wrote 122 of
-% the 124 commits). TODO(authors): confirm the roles.
+% TODO(authors): confirm the roles.
 \begin{itemize}
   \item Sergio Nicolini: Conceptualization, Data Curation, Formal Analysis, Investigation, Methodology, Software, Validation, Writing (Review and Editing).
-  \item David Schnaider: Formal Analysis, Project Administration, Visualization, Writing (Original Draft).
+  \item David Schnaider: Formal Analysis, Project Administration.
 \end{itemize}
+
+\section*{Conflict of interest}
+% TODO(authors): confirm that this statement is complete and true before submission.
+The authors are co-founders of SkyLink API, a commercial service that sells access to flight data, including ADS-B data.
 
 \section*{Funding statement}
 % The team page lists the team as independent. TODO(authors): confirm.
 This research received no external funding.
 
 \section*{Open data statement}
-The challenge data belong to the EUROCONTROL Performance Review Commission and the OpenSky Network. Registered teams received them during the challenge. The organisers plan to publish them as open data together with a data paper in JOAS.
+The challenge data belong to the EUROCONTROL Performance Review Commission and the OpenSky Network. Registered teams received them during the challenge. The organisers plan to publish them as open data together with a data paper in JOAS, by the end of the first quarter of 2027. Until then the challenge data are not openly accessible.
+
+For this reason we provide an open alternative: a synthetic data set in \texttt{paper/synthetic} of the repository \cite{kindmango2026repo}. It has the file names, the columns and the blanked fields of the challenge data, with 12,000 training movements and 2,000 ranking movements. The script \texttt{make\_synthetic.py} draws each value from a random generator with fixed, round parameters. The data set holds no record of the challenge data and no real flight. Nine table builders of the repository run on it without a change, and \texttt{run\_example.py} fits a small model on it. The synthetic data show the format and test the code; they do not reproduce the scores of this paper.
+
 % TODO(authors): cite the DOI of the challenge data set; the organisers plan to publish it by the end of Q1 2027.
 Each other source of Table~\ref{tb:sources} is open, and the command \texttt{python -m src\_v3.fetch\_external} of the repository downloads it. The tables derived from ADSB.lol stay out of the repository because of the share-alike clause of the ODbL; the same command rebuilds them. The data of the figures are in \texttt{paper/data} of the repository. The live scores come from the leaderboard API of the challenge, read on 25 October 2026.
 

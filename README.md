@@ -16,10 +16,12 @@ European airports. The metric is the RMSE against the times that the airports re
   departures of January and July 2026. At the close (2026-10-14, 10:00 UTC) this was team rank 22 of 249; the best
   team scored 208.11 s (leaderboard API, read 2026-10-25). The organisers tagged the evaluated commit `1e9d2dd` as
   `PRC2026_v1.0.0` in their fork `prc-data-challenge-2026/kind-mango`.
+- **Final phase:** the final file scored **192.45 s RMSE** on the four months. This is rank 15 of the 94 teams with a
+  score; the best team scored 176.16 s (final leaderboard, read 2026-12-23).
 - **Path:** 430.45 s (v13) to 231.90 s (v139) in 139 versions. The Results section lists the steps.
-- **Paper:** `paper/main.tex` is a draft for the Journal of Open Aviation Science (JOAS). The score of the final phase
-  and the DOI of the challenge data set are not published yet. The authors must confirm the CRediT roles and the
-  statements on generative AI and funding. `TODO(authors)` marks each open item.
+- **Paper:** `paper/main.tex` is a draft for the Journal of Open Aviation Science (JOAS). The challenge data
+  set has no DOI yet, so `paper/synthetic/` holds a synthetic data set in the same format. The authors must confirm the
+  CRediT roles and the statements on AI, the conflict of interest and funding. `TODO(authors)` marks each open item.
 
 ## Where to read
 
@@ -151,6 +153,7 @@ The two `release_final` commands need three things on disk. None of them is in g
 | Price a change on the hold-out | `python -m src_v3.stack_pushback_v90 price ...`, `python -m src_v3.month_level measure FILE` |
 | Check a file before an upload | `python src/check_submission_2026.py FILE --ref BEST` (label-free gates) |
 | Check the rebuild of an old file | `python -m src_v3.test_parity --version 92` (bit for bit) |
+| Run the example on the synthetic data | `python paper/synthetic/run_example.py` (no organiser data necessary) |
 | Build the paper | `python paper/make_figures.py`, then `latexmk -pdf -cd paper/main.tex` (TeX Live with biber) |
 
 ## Stance on the NM clocks, later departures, trajectory data and the monthly means
@@ -331,6 +334,7 @@ paper/                          # JOAS paper draft; the JOAS template asks for t
   main.pdf                      # the built paper; GitHub shows it in the browser
   make_figures.py               # draws figures/*.pdf from data/*.csv
   data/                         # live score of each upload (leaderboard API); ADS-B coverage per airport (MODEL_ANALYSIS 22.1)
+  synthetic/                    # synthetic data set in the challenge format, its generator and an example; no real flights
   extra/                        # joas.cls (LPPL 1.3c) and joas-logo.pdf, unchanged from github.com/open-aviation/joas-template
 RECAP.md                        # session log for every attempt, submissions and scores
 requirements.txt                # pinned library versions
