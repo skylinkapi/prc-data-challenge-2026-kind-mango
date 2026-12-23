@@ -20,8 +20,7 @@ European airports. The metric is the RMSE against the times that the airports re
   score; the best team scored 176.16 s (final leaderboard, read 2026-12-23).
 - **Path:** 430.45 s (v13) to 231.90 s (v139) in 139 versions. The Results section lists the steps.
 - **Paper:** `paper/main.tex` is a draft for the Journal of Open Aviation Science (JOAS). The challenge data
-  set has no DOI yet, so `paper/synthetic/` holds a synthetic data set in the same format. The authors must confirm the
-  CRediT roles and the statements on AI, the conflict of interest and funding. `TODO(authors)` marks each open item.
+  set has no DOI yet, so `paper/synthetic/` holds a synthetic data set in the same format.
 
 ## Where to read
 

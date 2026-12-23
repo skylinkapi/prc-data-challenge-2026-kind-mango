@@ -471,22 +471,18 @@ The taxi-out label of the challenge is a report with airport-specific regimes, a
 We thank the EUROCONTROL Performance Review Commission and the OpenSky Network for the challenge data and its organisation. We thank the contributors of ADSB.lol, OpenStreetMap, OurAirports, the Iowa Environmental Mesonet, the OPDI project, the X-Plane Scenery Gateway and the Virtual Radar Server community for their open data. The use of $t_{\mathrm{to}} - \texttt{AOBT\_3}$ as a clock is public in the repositories of other teams of the challenge; our code copies none of them.
 
 \section*{Use of AI}
-% TODO(authors): confirm that this statement is complete and true before submission.
 The authors used an AI coding assistant (Claude Code, Anthropic) to write and audit the code, to write the synthetic data set and its generator, and to draft this manuscript. Of the 126 commits on the main branch before this version, without merges, 125 name the assistant as author or co-author. The authors checked the content and take full responsibility for it.
 
 \section*{Author contributions}
-% TODO(authors): confirm the roles.
 \begin{itemize}
   \item Sergio Nicolini: Conceptualization, Data Curation, Formal Analysis, Investigation, Methodology, Software, Validation, Writing (Review and Editing).
   \item David Schnaider: Formal Analysis, Project Administration.
 \end{itemize}
 
 \section*{Conflict of interest}
-% TODO(authors): confirm that this statement is complete and true before submission.
 The authors are co-founders of SkyLink API, a commercial service that sells access to flight data, including ADS-B data.
 
 \section*{Funding statement}
-% The team page lists the team as independent. TODO(authors): confirm.
 This research received no external funding.
 
 \section*{Open data statement}
@@ -494,7 +490,6 @@ The challenge data belong to the EUROCONTROL Performance Review Commission and t
 
 For this reason we provide an open alternative: a synthetic data set in \texttt{paper/synthetic} of the repository \cite{kindmango2026repo}. It has the file names, the columns and the blanked fields of the challenge data, with 12,000 training movements and 2,000 ranking movements. The script \texttt{make\_synthetic.py} draws each value from a random generator with fixed, round parameters. The data set holds no record of the challenge data and no real flight. Nine table builders of the repository run on it without a change, and \texttt{run\_example.py} fits a small model on it. The synthetic data show the format and test the code; they do not reproduce the scores of this paper.
 
-% TODO(authors): cite the DOI of the challenge data set; the organisers plan to publish it by the end of Q1 2027.
 Each other source of Table~\ref{tb:sources} is open, and the command \texttt{python -m src\_v3.fetch\_external} of the repository downloads it. The tables derived from ADSB.lol stay out of the repository because of the share-alike clause of the ODbL; the same command rebuilds them. The data of the figures are in \texttt{paper/data} of the repository. The live scores come from the leaderboard API of the challenge, read on 25 October 2026.
 
 \section*{Reproducibility statement}
